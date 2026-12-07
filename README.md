@@ -1,50 +1,33 @@
-# Predictive Multiplicity in Hyperparameter Tuning: A Unified Investigation of Tabular Classification and Regression
+# Predictive Multiplicity in Hyperparameter Tuning: A Benchmark Study on Tabular Data
 
-This repository contains the replication code, experimental configurations, analysis pipelines, and the interactive decision-support application for the paper:
-> **Predictive Multiplicity in Hyperparameter Tuning: A Unified Investigation of Tabular Classification and Regression**
+Code and summary results for the paper
 
----
+> Mustafa Cavus. *Predictive Multiplicity in Hyperparameter Tuning: A Benchmark Study on Tabular Data.*
 
-## 🌐 Interactive Online Decision Support Tool (`multiTune`)
+The study measures how far individual predictions move away from those of the default configuration (discrepancy) when hyperparameters are tuned (tunability). It covers six learners (Elastic Net, Decision Tree, kNN, SVM, Random Forests, XGBoost) on binary classification datasets from OpenML-CC18 and regression datasets from OpenML-CTR23.
 
-Explore the trade-offs between hyperparameter tunability and predictive multiplicity without local installation:
-👉 **[Launch multiTune Web App](https://mcavs.github.io/predictive-multiplicity-in-hyperparameter-tuning/)**
+## Repository structure
 
-Powered by WebAssembly via `shinylive` / `webR`, the application runs entirely client-side inside modern web browsers. It provides:
-- Empirical surrogate profiles across 6 algorithms and 76 tabular datasets.
-- Interactive Pareto frontier balancing tuning gain ($\Delta \mathrm{Perf}$) against individual prediction churn / discrepancy ($\bar{\Xi}$).
-- Algorithm-specific multiplicity risk scoring and recommended safe hyperparameter search boundaries.
+| Folder | Content |
+| :--- | :--- |
+| `experiments/` | Benchmark experiments: dataset download, grid evaluation with 10-fold cross-validation (`mlr3`), per-learner run scripts, summary metrics. |
+| `scripts/` | Analysis scripts that produce the tables and figures of the paper (see [`scripts/README.md`](scripts/README.md) for the full pipeline and the mapping to tables and figures). |
+| `data/results/summary_metrics/` | Summary metrics computed from the raw benchmark outputs. |
+| `intermediate/` | Intermediate results of the regression analyses (model-level discrepancy, tolerance sensitivity). |
+| `output/` | Tables and figures written by the analysis scripts (dataset meta-features included). |
 
----
+The raw benchmark outputs (one CSV per learner, task and dataset with the predictions of every configuration) are several GB in size and are not stored in this repository.
 
-## Hyperparameter Search Spaces and Defaults (Table A1)
+## Reproduction
 
-The table below summarizes the hyperparameter search spaces, bound constraints, parameter types, and default configurations evaluated across the six learning algorithms for both binary classification and tabular regression tasks:
+1. Download the datasets and run the benchmark experiments with the scripts in `experiments/` (run from the repository root).
+2. Run the analysis scripts from `scripts/` in the order given in `scripts/README.md`. Paths are set in `scripts/00_config.R` and can be overridden:
 
-| Model | Hyperparameter | Type | Lower | Upper | Classification Default | Regression Default |
-|:---|:---|:---|:---:|:---:|:---:|:---:|
-| **Elastic Net** (`glmnet`) | `alpha` | numeric | 0 | 1 | 1 | 1 |
-| | `lambda` | numeric | 2^(-10) | 2^(10) | 0 | 0 |
-| **Decision Tree** (`rpart`) | `cp` | numeric | 0 | 1 | 0.1 | 0.1 |
-| | `maxdepth` | integer | 1 | 30 | 30 | 30 |
-| | `minbucket` | integer | 1 | 60 | 7 | 7 |
-| | `minsplit` | integer | 1 | 60 | 20 | 20 |
-| **k-NN** (`kknn`) | `k` | integer | 1 | 30 | 7 | 7 |
-| **SVM** (`e1071`) | `cost` | numeric | 2^(-10) | 2^(10) | 1 | 1 |
-| | `gamma` | numeric | 2^(-10) | 2^(10) | 1/p | 1/p |
-| **Random Forest** (`ranger`) | `num.trees` | integer | 1 | 2000 | 500 | 500 |
-| | `sample.fraction` | numeric | 0.1 | 1 | 1 | 1 |
-| | `mtry` | integer | 1 | p | floor(sqrt(p)) | floor(p/3) |
-| | `min.node.size` | integer | 1 | n | 1 | 5 |
-| **XGBoost** (`xgboost`) | `booster` | categorical | --- | --- | `gbtree` | `gbtree` |
-| | `nrounds` | integer | 1 | 5000 | 500 | 500 |
-| | `eta` | numeric | 0 | 1 | 0.3 | 0.3 |
-| | `subsample` | numeric | 0.1 | 1 | 1 | 1 |
-| | `max_depth` | integer | 1 | 15 | 6 | 6 |
-| | `min_child_weight` | numeric | 1 | 14 | 1 | 1 |
-| | `colsample_bytree` | numeric | 0.01 | 1 | 1 | 1 |
-| | `colsample_bylevel` | numeric | 0.01 | 1 | 1 | 1 |
-| | `lambda` | numeric | 2^(-10) | 2^(10) | 1 | 1 |
-| | `alpha` | numeric | 2^(-10) | 2^(10) | 0 | 0 |
+```sh
+cd scripts
+PM_RESULTS_DIR=/path/to/results PM_DATASETS_DIR=/path/to/datasets Rscript 09c_compute_regr_model_discrepancy_eps10.R
+```
 
-*p denotes the number of features and n denotes the number of observations. For Random Forest, the default `mtry` is max(1, floor(sqrt(p))) in classification and max(1, floor(p/3)) in regression, while `min.node.size` defaults to 1 and 5, respectively.*
+## Software
+
+R (>= 4.4) with `mlr3`, `mlr3pipelines`, `glmnet`, `rpart`, `kknn`, `e1071`, `ranger`, `xgboost`, `data.table`, `ggplot2`, `mgcv`, `biscale`, `patchwork`, `DALEX`; Python 3 with `pandas` and `numpy` for `scripts/09a_recompute_regr_nrmse.py`.
