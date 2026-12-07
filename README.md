@@ -31,3 +31,7 @@ PM_RESULTS_DIR=/path/to/results PM_DATASETS_DIR=/path/to/datasets Rscript 09c_co
 ## Software
 
 R (>= 4.4) with `mlr3`, `mlr3pipelines`, `glmnet`, `rpart`, `kknn`, `e1071`, `ranger`, `xgboost`, `data.table`, `ggplot2`, `mgcv`, `biscale`, `patchwork`, `DALEX`; Python 3 with `pandas` and `numpy` for `scripts/09a_recompute_regr_nrmse.py`.
+
+## License
+
+The code is released under the [MIT License](LICENSE).
