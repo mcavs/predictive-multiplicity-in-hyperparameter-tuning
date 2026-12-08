@@ -18,7 +18,7 @@ PM_RESULTS_DIR=/path/to/results PM_DATASETS_DIR=/path/to/datasets Rscript 03_gen
 | `PM_RESULTS_DIR` | `../data/results` | Raw benchmark outputs: one CSV per learner, task and dataset (`<learner>/<learner>_<task>_<id>_res*.csv`), plus `summary_metrics/` |
 | `PM_DATASETS_DIR` | `../data/datasets` | OpenML datasets stored as `.rds` (`classification/`, `regression/`) |
 
-Outputs are written to `../output/` (`../latex/` if present) (tables, CSV summaries) and `../output/figures/` (figures). Intermediate files go to `../intermediate/`.
+Outputs are written to `../latex/` (tables, CSV summaries) and `../latex/figures/` (figures). Intermediate files go to `../intermediate/`.
 
 ## Pipeline
 

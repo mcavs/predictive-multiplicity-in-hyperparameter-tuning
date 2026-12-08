@@ -1,0 +1,101 @@
+task,model,variable,importance,feature_type
+Classification,Elastic Net,alpha,0.000715901545090311,Hyperparameter
+Classification,Elastic Net,lambda,0.0752516266523074,Hyperparameter
+Classification,Elastic Net,log_n,0.0433551350596427,Dataset Meta-Feature
+Classification,Elastic Net,log_p,0.0250741601197458,Dataset Meta-Feature
+Classification,Elastic Net,log_n_p,0.0295820403619612,Dataset Meta-Feature
+Classification,Elastic Net,prop_num,0.0374877286604191,Dataset Meta-Feature
+Classification,Elastic Net,target_disp,0.137912714042811,Dataset Meta-Feature
+Classification,Decision Tree,cp,0.122755272735443,Hyperparameter
+Classification,Decision Tree,maxdepth,0.0045668200114455,Hyperparameter
+Classification,Decision Tree,minsplit,0.00011765383123756,Hyperparameter
+Classification,Decision Tree,minbucket,0.0137757993158799,Hyperparameter
+Classification,Decision Tree,log_n,0.050172987061175,Dataset Meta-Feature
+Classification,Decision Tree,log_p,0.0344165641131726,Dataset Meta-Feature
+Classification,Decision Tree,log_n_p,0.0401221607265848,Dataset Meta-Feature
+Classification,Decision Tree,prop_num,0.0538309306479675,Dataset Meta-Feature
+Classification,Decision Tree,target_disp,0.102604180136903,Dataset Meta-Feature
+Classification,kNN,k,0.0251877444435031,Hyperparameter
+Classification,kNN,log_n,0.0122619885781168,Dataset Meta-Feature
+Classification,kNN,log_p,0.00890613179746424,Dataset Meta-Feature
+Classification,kNN,log_n_p,0.0112572796391215,Dataset Meta-Feature
+Classification,kNN,prop_num,0.00709340666106203,Dataset Meta-Feature
+Classification,kNN,target_disp,0.0181100998707845,Dataset Meta-Feature
+Classification,SVM,gamma,0.0424493336705836,Hyperparameter
+Classification,SVM,cost,0.0020340985738368,Hyperparameter
+Classification,SVM,log_n,0.0338568635605325,Dataset Meta-Feature
+Classification,SVM,log_p,0.0151038170953216,Dataset Meta-Feature
+Classification,SVM,log_n_p,0.0235515069088231,Dataset Meta-Feature
+Classification,SVM,prop_num,0.0266923626085262,Dataset Meta-Feature
+Classification,SVM,target_disp,0.0956230048218488,Dataset Meta-Feature
+Classification,Random Forests,num.trees,0.00701732197760667,Hyperparameter
+Classification,Random Forests,min.node.size,0.078563980423174,Hyperparameter
+Classification,Random Forests,sample.fraction,0.052815471588136,Hyperparameter
+Classification,Random Forests,mtry,0.00975195658673133,Hyperparameter
+Classification,Random Forests,log_n,0.013071672587652,Dataset Meta-Feature
+Classification,Random Forests,log_p,0.0226908671002294,Dataset Meta-Feature
+Classification,Random Forests,log_n_p,0.0126481413351798,Dataset Meta-Feature
+Classification,Random Forests,prop_num,0.0224738469433122,Dataset Meta-Feature
+Classification,Random Forests,target_disp,0.0736410737623308,Dataset Meta-Feature
+Classification,XGBoost,eta,0.0546114536634406,Hyperparameter
+Classification,XGBoost,subsample,0.0242601224471785,Hyperparameter
+Classification,XGBoost,max_depth,0,Hyperparameter
+Classification,XGBoost,nrounds,0.0344130085010203,Hyperparameter
+Classification,XGBoost,min_child_weight,0.006808692423635,Hyperparameter
+Classification,XGBoost,lambda,0.00819449745974683,Hyperparameter
+Classification,XGBoost,alpha,0.0950493874327526,Hyperparameter
+Classification,XGBoost,log_n,0.020856897889206,Dataset Meta-Feature
+Classification,XGBoost,log_p,0.0158226420077548,Dataset Meta-Feature
+Classification,XGBoost,log_n_p,0.0289610544876303,Dataset Meta-Feature
+Classification,XGBoost,prop_num,0.0151416445193262,Dataset Meta-Feature
+Classification,XGBoost,target_disp,0.123786731220254,Dataset Meta-Feature
+Regression,Elastic Net,alpha,0.00597490550643982,Hyperparameter
+Regression,Elastic Net,lambda,0.147692770727052,Hyperparameter
+Regression,Elastic Net,log_n,0.0912749595869984,Dataset Meta-Feature
+Regression,Elastic Net,log_p,0.0842924413888561,Dataset Meta-Feature
+Regression,Elastic Net,log_n_p,0.21475520772,Dataset Meta-Feature
+Regression,Elastic Net,prop_num,0.0968024568550369,Dataset Meta-Feature
+Regression,Elastic Net,target_disp,0.0889892350522357,Dataset Meta-Feature
+Regression,Decision Tree,cp,0.363859622597207,Hyperparameter
+Regression,Decision Tree,maxdepth,0.0214828875071386,Hyperparameter
+Regression,Decision Tree,minsplit,0.000575325822817933,Hyperparameter
+Regression,Decision Tree,minbucket,0.0803836783967936,Hyperparameter
+Regression,Decision Tree,log_n,0.157530875209145,Dataset Meta-Feature
+Regression,Decision Tree,log_p,0.157191428002653,Dataset Meta-Feature
+Regression,Decision Tree,log_n_p,0.138399440312869,Dataset Meta-Feature
+Regression,Decision Tree,prop_num,0.116861110336727,Dataset Meta-Feature
+Regression,Decision Tree,target_disp,0.164019201816616,Dataset Meta-Feature
+Regression,kNN,k,0.0849576209525198,Hyperparameter
+Regression,kNN,log_n,0.0442276887452335,Dataset Meta-Feature
+Regression,kNN,log_p,0.0243492705955369,Dataset Meta-Feature
+Regression,kNN,log_n_p,0.0386857599380005,Dataset Meta-Feature
+Regression,kNN,prop_num,0.0148621865435461,Dataset Meta-Feature
+Regression,kNN,target_disp,0.0248778986866117,Dataset Meta-Feature
+Regression,SVM,gamma,0.136949971945179,Hyperparameter
+Regression,SVM,cost,0.0211594526402894,Hyperparameter
+Regression,SVM,log_n,0.0581314391081346,Dataset Meta-Feature
+Regression,SVM,log_p,0.101389024154955,Dataset Meta-Feature
+Regression,SVM,log_n_p,0.0797698782823755,Dataset Meta-Feature
+Regression,SVM,prop_num,0.102203847264662,Dataset Meta-Feature
+Regression,SVM,target_disp,0.075801498199148,Dataset Meta-Feature
+Regression,Random Forests,num.trees,0.037509591898202,Hyperparameter
+Regression,Random Forests,min.node.size,0.30224381086493,Hyperparameter
+Regression,Random Forests,sample.fraction,0.12769318934372,Hyperparameter
+Regression,Random Forests,mtry,0.072007816791464,Hyperparameter
+Regression,Random Forests,log_n,0.0391541445846883,Dataset Meta-Feature
+Regression,Random Forests,log_p,0.0411128090472814,Dataset Meta-Feature
+Regression,Random Forests,log_n_p,0.0517390731477967,Dataset Meta-Feature
+Regression,Random Forests,prop_num,0.0335093922718354,Dataset Meta-Feature
+Regression,Random Forests,target_disp,0.0425671123330123,Dataset Meta-Feature
+Regression,XGBoost,eta,0.14291929478972,Hyperparameter
+Regression,XGBoost,subsample,0.0644590768449405,Hyperparameter
+Regression,XGBoost,max_depth,6.93889390390723e-18,Hyperparameter
+Regression,XGBoost,nrounds,0.107494018398465,Hyperparameter
+Regression,XGBoost,min_child_weight,0.00475113956020172,Hyperparameter
+Regression,XGBoost,lambda,0.063241743073125,Hyperparameter
+Regression,XGBoost,alpha,0.0743549652142554,Hyperparameter
+Regression,XGBoost,log_n,0.0545816336292093,Dataset Meta-Feature
+Regression,XGBoost,log_p,0.0293250265179889,Dataset Meta-Feature
+Regression,XGBoost,log_n_p,0.060842944042413,Dataset Meta-Feature
+Regression,XGBoost,prop_num,0.0805696426206252,Dataset Meta-Feature
+Regression,XGBoost,target_disp,0.0414192214092202,Dataset Meta-Feature

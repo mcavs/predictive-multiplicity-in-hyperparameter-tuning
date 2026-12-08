@@ -1,3 +1,5 @@
+# Multiplicity-aware defaults and safe ranges (Table 2) from meta-surrogates fitted on the full corpus
+# (04a_build_surrogate_corpus.R; regression discrepancy at tau = 0.05).
 source("00_config.R")
 library(data.table)
 library(ranger)
@@ -7,123 +9,44 @@ meta_file <- file.path(LATEX_DIR, "dataset_metafeatures.csv")
 meta <- fread(file = meta_file)
 meta[, dataset_id := as.character(dataset_id)]
 
-is_valid_file <- function(f) {
-  if (file.info(f)$size < 1000) return(FALSE)
-  first_line <- readLines(f, n = 1, warn = FALSE)
-  if (startsWith(first_line, "#")) return(FALSE)
-  return(TRUE)
-}
-
+hp_sets <- list(glmnet = c("alpha", "lambda"), rpart = c("cp", "maxdepth", "minsplit", "minbucket"),
+                svm = c("gamma", "cost"), ranger = c("num.trees", "min.node.size", "sample.fraction", "mtry"),
+                xgboost = c("eta", "subsample", "max_depth", "nrounds"))
+lg <- function(x) log10(pmax(x, 1e-4))
+transforms <- list(lambda = lg, gamma = lg, cost = lg, min.node.size = function(x) log10(pmax(x, 1)))
 norm01 <- function(x) {
   rng <- range(x, na.rm = TRUE)
   if (rng[2] == rng[1]) return(rep(0.5, length(x)))
   (x - rng[1]) / (rng[2] - rng[1])
 }
 
+# Full meta-surrogate corpus (04a_build_surrogate_corpus.R), no row sampling
 build_corpus <- function(mname, task_type) {
-  task_prefix <- if (task_type == "classification") "classif" else "regr"
-  files <- list.files(file.path(base_dir, mname), pattern = paste0(task_prefix, ".*res"), full.names = TRUE)
-  files <- files[sapply(files, is_valid_file)]
+  dt <- readRDS(file.path(INTER_DIR, sprintf("surrogate_corpus_%s_%s.rds", mname, task_type)))
+  hps <- hp_sets[[mname]]
+  dt <- dt[, c(hps, "dataset_id", "log_n", "log_p", "log_n_p", "prop_num", "target_disp",
+               "target_tunability", "target_discrepancy"), with = FALSE]
+  setnames(dt, hps, paste0("hp_", gsub("[.]", "_", hps)))
+  dt
+}
+
+# Per-dataset map from normalised to raw hyperparameter values, read from the result files
+build_rawmap <- function(mname, task_type) {
+  prefix <- if (task_type == "classification") "classif" else "regr"
+  files <- list.files(file.path(RESULTS_DIR, mname), pattern = paste0(prefix, ".*res"), full.names = TRUE)
+  files <- files[file.info(files)$size >= 1000 & !grepl("ranger_regr_359950_res10", files)]
   if (mname == "glmnet" && task_type == "regression") files <- files[!grepl("233214", files)]
-  
-  rows_list <- list()
-  for (f in files) {
-    tryCatch({
-      d <- fread(f)
-      d_id <- if ("dataset_id" %in% names(d)) as.character(d$dataset_id[1]) else gsub(paste0(".*_(.*)_", mname, ".*"), "\\1", basename(f))
-      meta_row <- meta[dataset_id == d_id & task_type == get("task_type", inherits = TRUE)]
-      if (nrow(meta_row) == 0) next
-      
-      if (mname == "glmnet") {
-        def_row <- d[is_default == TRUE]
-        if (nrow(def_row) == 0) def_row <- d[alpha == 1 & lambda == 0]
-        hp_dt <- data.table(
-          raw_alpha = d$alpha, raw_lambda = d$lambda,
-          hp_alpha = norm01(d$alpha), hp_lambda = norm01(log10(pmax(d$lambda, 1e-4)))
-        )
-      } else if (mname == "rpart") {
-        def_row <- d[is_default == TRUE]
-        if (nrow(def_row) == 0) def_row <- d[cp == 0.1 & maxdepth == 30 & minbucket == 7 & minsplit == 20]
-        hp_dt <- data.table(
-          raw_cp = d$cp, raw_maxdepth = d$maxdepth, raw_minsplit = d$minsplit, raw_minbucket = d$minbucket,
-          hp_cp = norm01(d$cp), hp_maxdepth = norm01(d$maxdepth),
-          hp_minsplit = norm01(d$minsplit), hp_minbucket = norm01(d$minbucket)
-        )
-      } else if (mname == "svm") {
-        def_row <- d[is_default == TRUE]
-        if (nrow(def_row) == 0) def_row <- d[cost == 1]
-        hp_dt <- data.table(
-          raw_cost = d$cost, raw_gamma = d$gamma,
-          hp_gamma = norm01(log10(pmax(d$gamma, 1e-4))), hp_cost = norm01(log10(pmax(d$cost, 1e-4)))
-        )
-      } else if (mname == "ranger") {
-        if ("is_default" %in% names(d)) {
-          def_row <- d[is_default == TRUE]
-        } else {
-          def_row <- d[num.trees == 500 & min.node.size == 1 & sample.fraction == 1]
-          if (nrow(def_row) == 0) def_row <- d[num.trees == 500 & sample.fraction == 1]
-        }
-        hp_dt <- data.table(
-          raw_num_trees = d$num.trees, raw_min_node_size = d$min.node.size, raw_sample_fraction = d$sample.fraction, raw_mtry = d$mtry,
-          hp_num_trees = norm01(d$num.trees), hp_min_node_size = norm01(log10(pmax(d$min.node.size, 1))),
-          hp_sample_fraction = norm01(d$sample.fraction), hp_mtry = norm01(d$mtry)
-        )
-      } else if (mname == "xgboost") {
-        def_row <- d[nrounds == 500 & eta == 0.3 & subsample == 1 & min_child_weight == 1 & lambda == 1 & alpha == 0]
-        if (nrow(def_row) == 0 && "is_default" %in% names(d)) def_row <- d[is_default == TRUE]
-        hp_dt <- data.table(
-          raw_eta = d$eta, raw_subsample = d$subsample, raw_max_depth = d$max_depth, raw_nrounds = d$nrounds,
-          hp_eta = norm01(d$eta), hp_subsample = norm01(d$subsample),
-          hp_max_depth = norm01(d$max_depth), hp_nrounds = norm01(d$nrounds)
-        )
-      }
-      if (nrow(def_row) == 0) next
-      
-      n_rows <- nrow(d)
-      discs <- numeric(n_rows)
-      
-      if (task_type == "classification") {
-        def_p <- strsplit(def_row$fold1_predictions[1], ";")[[1]]
-        for (i in seq_len(n_rows)) {
-          p_vec <- strsplit(d$fold1_predictions[i], ";")[[1]]
-          discs[i] <- mean(def_p != p_vec)
-        }
-        def_score <- def_row$perf_f1[1]
-        delta_score <- d$perf_f1 - def_score
-      } else {
-        def_p <- as.numeric(strsplit(def_row$fold1_predictions[1], ";")[[1]])
-        y_true <- as.numeric(strsplit(def_row$fold1_truth[1], ";")[[1]])
-        y_range <- max(y_true) - min(y_true)
-        if (y_range == 0 || is.na(y_range)) next
-        for (i in seq_len(n_rows)) {
-          p_vec <- as.numeric(strsplit(d$fold1_predictions[i], ";")[[1]])
-          discs[i] <- mean(abs(def_p - p_vec) / y_range > 0.10)  # tau = 0.10, as in the main text
-        }
-        def_score <- 1 - (as.numeric(def_row$perf_rmse[1]) / y_range)
-        raw_rmse <- as.numeric(d$perf_rmse)
-        cur_score <- 1 - (pmin(pmax(raw_rmse, 0), 2 * y_range) / y_range)
-        delta_score <- cur_score - def_score
-      }
-      
-      res_dt <- cbind(
-        hp_dt,
-        data.table(
-          dataset_id = d_id,
-          log_n = meta_row$log_n[1],
-          log_p = meta_row$log_p[1],
-          log_n_p = meta_row$log_n_p[1],
-          prop_num = meta_row$prop_num[1],
-          target_disp = meta_row$target_disp[1],
-          target_tunability = delta_score,
-          target_discrepancy = discs
-        )
-      )
-      rows_list[[length(rows_list) + 1]] <- res_dt
-    }, error = function(e) NULL)
-  }
-  all_dt <- rbindlist(rows_list)
-  all_dt <- all_dt[!is.na(target_discrepancy) & !is.na(target_tunability)]
-  return(all_dt)
+  hps <- hp_sets[[mname]]
+  rbindlist(lapply(files, function(f) {
+    d <- tryCatch(fread(file = f, select = c(hps, "dataset_id")), error = function(e) NULL)
+    if (is.null(d) || !all(hps %in% names(d))) return(NULL)
+    d_id <- if ("dataset_id" %in% names(d)) as.character(d$dataset_id[1]) else gsub(".*_([0-9]+)_res.*", "\\1", basename(f))
+    rbindlist(lapply(hps, function(h) {
+      x <- as.numeric(d[[h]]); tf <- transforms[[h]]
+      unique(data.table(dataset_id = d_id, hp = paste0("hp_", gsub("[.]", "_", h)),
+                        v = norm01(if (is.null(tf)) x else tf(x)), raw = x))
+    }))
+  }))
 }
 
 # ------------------------------------------------------------------------------
@@ -139,6 +62,7 @@ build_corpus <- function(mname, task_type) {
 models <- c("glmnet", "rpart", "svm", "ranger", "xgboost")
 tasks  <- c("classification", "regression")
 beta <- 0.3
+CLIP <- -0.05   # lower bound of the tunability target: large losses do not drag down the surrogate's predictions
 results_list <- list()
 
 for (tk in tasks) {
@@ -151,15 +75,18 @@ for (tk in tasks) {
     feat_cols <- c(hp_cols, meta_cols)
 
     # surrogate fit (same specification as script 04)
-    set.seed(42)
-    sub_dt <- corpus[corpus[, .I[sample(.N, min(.N, 600))], by = dataset_id]$V1]
-    rf_t <- ranger(as.formula(paste("target_tunability ~", paste(feat_cols, collapse = "+"))),
-                   data = sub_dt, num.trees = 150, num.threads = 8, seed = 1)
+    sub_dt <- corpus
+    rawmap <- build_rawmap(md, tk)
+    sub_dt[, target_tun_clip := pmax(target_tunability, CLIP)]
+    rf_t <- ranger(as.formula(paste("target_tun_clip ~", paste(feat_cols, collapse = "+"))),
+                   data = sub_dt, num.trees = 150, num.threads = as.integer(Sys.getenv("PM_THREADS", "8")), seed = 1)
     rf_d <- ranger(as.formula(paste("target_discrepancy ~", paste(feat_cols, collapse = "+"))),
-                   data = sub_dt, num.trees = 150, num.threads = 8, seed = 1)
+                   data = sub_dt, num.trees = 150, num.threads = as.integer(Sys.getenv("PM_THREADS", "8")), seed = 1)
 
     # candidate configurations in normalized space
-    cand <- unique(round(corpus[, ..hp_cols], 2))
+    # candidates: observed configurations (rounded) that occur in at least half of the datasets
+    obs <- unique(cbind(round(corpus[, ..hp_cols], 2), ds = corpus$dataset_id))
+    cand <- obs[, .(n_ds = uniqueN(ds)), by = hp_cols][n_ds >= uniqueN(corpus$dataset_id) / 2][, n_ds := NULL]
     cand[, cid := .I]
     ds_meta <- unique(corpus[, c("dataset_id", meta_cols), with = FALSE], by = "dataset_id")
     grid <- cand[, as.list(ds_meta), by = cid]
@@ -167,14 +94,17 @@ for (tk in tasks) {
     grid[, pred_tun  := predict(rf_t, data = grid)$predictions]
     grid[, pred_disc := predict(rf_d, data = grid)$predictions]
     agg <- grid[, .(mean_tun = mean(pred_tun), mean_disc = mean(pred_disc)), by = c("cid", hp_cols)]
+    # observed mean performance change and discrepancy of every candidate (mean over the datasets in which it occurs)
+    emp <- corpus[, c(lapply(.SD, round, 2), list(ds = dataset_id, t = target_tunability, dd = target_discrepancy)), .SDcols = hp_cols][
+                  , .(t = mean(t), dd = mean(dd)), by = c(hp_cols, "ds")][, .(emp_tun = mean(t), emp_disc = mean(dd)), by = hp_cols]
+    agg <- merge(agg, emp, by = hp_cols, all.x = TRUE)
 
     # map normalized values back to raw values (median across datasets)
     to_raw <- function(h, v) {
-      r <- sub("^hp_", "raw_", h)
-      median(sapply(split(corpus[, c("dataset_id", h, r), with = FALSE], by = "dataset_id"), function(x) {
-        u <- x[, .(raw = mean(get(r))), by = h]
+      median(sapply(split(rawmap[hp == h], by = "dataset_id"), function(x) {
+        u <- x[, .(raw = mean(raw)), by = v][order(v)]
         if (nrow(u) < 2) return(u$raw[1])
-        approx(u[[h]], u$raw, xout = v, rule = 2)$y
+        approx(u$v, u$raw, xout = v, rule = 2)$y
       }), na.rm = TRUE)
     }
     for (h in hp_cols) {
@@ -225,6 +155,8 @@ for (tk in tasks) {
       Algorithm = md,
       Perf_Tun = opt_perf$mean_tun,
       Perf_Disc = opt_perf$mean_disc,
+      Perf_Tun_Obs = opt_perf$emp_tun, Perf_Disc_Obs = opt_perf$emp_disc,
+      Robust_Tun_Obs = opt_robust$emp_tun, Robust_Disc_Obs = opt_robust$emp_disc,
       Robust_Config = robust_cfg_str,
       Robust_Tun = opt_robust$mean_tun,
       Robust_Disc = opt_robust$mean_disc,
